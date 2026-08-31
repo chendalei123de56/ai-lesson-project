@@ -65,8 +65,8 @@ model User {
 
 model Company {
   id          Int       @id @default(autoincrement())
-  userId      Int       @unique
-  user        User      @relation(fields: [userId], references: [id])
+  userId      Int?      @unique
+  user        User?     @relation(fields: [userId], references: [id])
   name        String    @unique
   slug        String    @unique
   logoUrl     String?
