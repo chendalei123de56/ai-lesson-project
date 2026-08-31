@@ -6,7 +6,7 @@ export type CompanySummary = {
 };
 
 export type CompanyFull = CompanySummary & {
-  userId: number;
+  userId: number | null;
   description: string | null;
   website: string | null;
   industry: string | null;
