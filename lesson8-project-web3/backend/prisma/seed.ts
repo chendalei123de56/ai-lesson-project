@@ -151,7 +151,7 @@ async function main() {
     const salaryMax = Math.max(salaryMin + 10, Math.round((baseMax * (1 + rand() * 0.2)) / 5) * 5);
     const isRemote = rand() < 0.7;
     const location = isRemote ? "Remote" : pick(CITY_LOCATIONS).name;
-    const tags = Array.from(new Set([...role.tags, ...pickN(TAGS.filter((t) => !role.tags.includes(t)), randInt(0, 4))])).slice(0, 8);
+    const tags = Array.from(new Set([...role.tags, ...pickN(TAGS.filter((t) => !role.tags.includes(t)), randInt(1, 4))])).slice(0, 8);
     const postedAgoDays = Math.floor(rand() * 90);
     const expired = rand() < 0.05;
 
@@ -180,11 +180,13 @@ async function main() {
 
   // 一致性断言
   const allJobs = await prisma.job.findMany({
-    select: { salaryMin: true, salaryMax: true, description: true, isActive: true },
+    select: { salaryMin: true, salaryMax: true, description: true, isActive: true, tags: true },
   });
   const activeJobs = allJobs.filter((j) => j.isActive);
   if (activeJobs.length < 700) throw new Error(`seed 断言失败: 期望 ≥700 active 职位, 实际 ${activeJobs.length}`);
   if (allJobs.some((j) => j.description.length < 100)) throw new Error("seed 断言失败: 存在描述 <100 字符的职位");
+  const tagCounts = allJobs.map((j) => j.tags.length); // 需要 select 增加 tags
+  if (tagCounts.some((n) => n < 2 || n > 8)) throw new Error("seed 断言失败: 存在 tags 数量不在 2-8 的职位");
   if (allJobs.some((j) => (j.salaryMax ?? 0) < (j.salaryMin ?? 0))) throw new Error("seed 断言失败: 存在 salaryMax < salaryMin 的职位");
   const companies = await prisma.company.findMany({ select: { name: true } });
   if (new Set(companies.map((c) => c.name)).size !== companies.length) throw new Error("seed 断言失败: 公司名重复");

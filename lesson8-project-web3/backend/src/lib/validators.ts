@@ -4,7 +4,7 @@ import { z } from "zod";
 function strArray(max: number) {
   return z.preprocess(
     (v) => (v === undefined ? undefined : Array.isArray(v) ? v : [v]),
-    z.array(z.string().min(1).max(max)).optional()
+    z.array(z.string().min(1).max(max)).max(50).optional()
   );
 }
 
