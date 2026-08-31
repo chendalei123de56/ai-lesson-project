@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  candidate
+  company
+  admin
+}
+
+enum UserStatus {
+  active
+  disabled
+}
+
+enum JobType {
+  fulltime
+  parttime
+  internship
+  contract
+}
+
+enum JobCategory {
+  tech
+  nontech
+}
+
+enum ApplyMethod {
+  internal
+  external
+}
+
+enum ApplicationStatus {
+  applied
+  withdrawn
+}
+
+enum SalaryCategory {
+  position
+  seniority
+  location
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(candidate)
+  username     String?    @unique
+  status       UserStatus @default(active)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  company          Company?
+  candidateProfile CandidateProfile?
+  applications     Application[]
+  savedJobs        SavedJob[]
+
+  @@index([role, status])
+}
+
+model Company {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @unique
+  user        User      @relation(fields: [userId], references: [id])
+  name        String    @unique
+  slug        String    @unique
+  logoUrl     String?
+  description String?   @db.Text
+  website     String?
+  industry    String?
+  size        String?
+  location    String?
+  techStack   String[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  jobs Job[]
+
+  @@index([industry])
+}
+
+model Job {
+  id          Int         @id @default(autoincrement())
+  companyId   Int
+  company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title       String
+  slug        String      @unique
+  description String      @db.Text
+  salaryMin   Int?
+  salaryMax   Int?
+  location    String
+  isRemote    Boolean     @default(true)
+  jobType     JobType     @default(fulltime)
+  category    JobCategory @default(tech)
+  tags        String[]
+  benefits    String[]
+  applyMethod ApplyMethod @default(internal)
+  applyUrl    String?
+  isActive    Boolean     @default(true)
+  postedAt    DateTime
+  expiredAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  applications Application[]
+  savedJobs    SavedJob[]
+
+  @@index([isActive, postedAt])
+  @@index([companyId])
+  @@index([category])
+  @@index([isRemote])
+}
+
+model CandidateProfile {
+  id                 Int       @id @default(autoincrement())
+  userId             Int       @unique
+  user               User      @relation(fields: [userId], references: [id])
+  title              String?
+  avatarUrl          String?
+  bio                String?   @db.Text
+  experienceYears    Int?
+  expectedSalary     Int?
+  expectedHourlyRate Int?
+  nationality        String?
+  location           String?
+  skills             String[]
+  links              Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  workHistory WorkHistory[]
+}
+
+model WorkHistory {
+  id          Int     @id @default(autoincrement())
+  profileId   Int
+  profile     CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  company     String
+  role        String
+  startYear   Int
+  endYear     Int
+  description String? @db.Text
+
+  @@index([profileId])
+}
+
+model Application {
+  id        Int               @id @default(autoincrement())
+  jobId     Int
+  job       Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User              @relation(fields: [userId], references: [id])
+  note      String?           @db.Text
+  status    ApplicationStatus @default(applied)
+  createdAt DateTime          @default(now())
+
+  @@unique([jobId, userId])
+  @@index([userId])
+}
+
+model SavedJob {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  jobId     Int
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobId])
+}
+
+model SalaryStat {
+  id        Int            @id @default(autoincrement())
+  category  SalaryCategory
+  name      String
+  avg       Int
+  min       Int
+  max       Int
+  updatedAt DateTime       @default(now())
+
+  @@unique([category, name])
+}
+
+model SalaryTrend {
+  id        Int      @id @default(autoincrement())
+  name      String
+  month     DateTime
+  avgSalary Int
+
+  @@unique([name, month])
+}
