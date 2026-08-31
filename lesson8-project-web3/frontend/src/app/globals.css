@@ -1,26 +1,59 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  --color-bg: #0b0f17;
+  --color-surface: #111827;
+  --color-card: #1a2231;
+  --color-border: #2a3447;
+  --color-text: #e8edf5;
+  --color-muted: #93a1b5;
+  --color-primary: #22c55e;
+  --color-neon: #4ade80;
+  --color-cyan: #22d3ee;
+  --color-link: #60a5fa;
+  --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --font-mono-num: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-bg text-text antialiased;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* ── crypto 终端风动效（纯 CSS）────────────────── */
+
+/* Logo 光标闪烁 */
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.terminal-cursor {
+  animation: cursor-blink 1.1s step-end infinite;
+}
+
+/* 实色文字辉光 */
+.neon-glow {
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.55), 0 0 24px rgba(34, 197, 94, 0.25);
+}
+
+/* 卡片/表格行 hover 霓虹 */
+.card-glow {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card-glow:hover {
+  border-color: rgba(34, 197, 94, 0.45);
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.15), 0 4px 24px rgba(0, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+/* 骨架屏 shimmer */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.shimmer {
+  background: linear-gradient(100deg, #1a2231 30%, rgba(34, 197, 94, 0.12) 50%, #1a2231 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
 }
